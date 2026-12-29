@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+
+  <meta name="description" content="NOIR — Discover your next obsession. Movies, series and anime.">
+
+  <title>NOIR — Stories worth staying in for.</title>
+
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <link rel="preconnect" href="https://graphql.anilist.co">
+
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<div class="ambient"></div>
+
+<header class="topbar">
+
+  <a class="brand" href="/">
+    <span class="brand-mark">N</span>
+    <span>NOIR</span>
+  </a>
+
+  <nav class="main-nav">
+    <a class="active" href="#home">Home</a>
+    <a href="#movies">Movies</a>
+    <a href="#series">Series</a>
+    <a href="#anime">Anime</a>
+  </nav>
+
+  <div class="nav-actions">
+
+    <button class="icon-btn" id="search-open" aria-label="Search">
+      <svg viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.8"/>
+        <path d="m16 16 5 5"/>
+      </svg>
+    </button>
+
+    <span class="nav-status">
+      <i></i> YOUR CINEMA
+    </span>
+
+  </div>
+
+</header>
+
+
+<main id="home">
+
+  <section class="hero">
+
+    <div class="hero-backdrop" id="hero-backdrop"></div>
+    <div class="hero-shade"></div>
+
+    <div class="hero-content">
+
+      <p class="eyebrow">
+        <span class="eyebrow-line"></span>
+        THE NOIR COLLECTION
+        <span class="eyebrow-dot">✦</span>
+      </p>
+
+      <h1 id="hero-title">
+        Stories worth<br>
+        <em>staying in for.</em>
+      </h1>
+
+      <p class="hero-copy" id="hero-copy">
+        A world of exceptional films, unforgettable series
+        and animation worth getting lost in.
+      </p>
+
+      <div class="hero-meta" id="hero-meta">
+        <span>CURATED FOR YOU</span>
+        <b>·</b>
+        <span>DISCOVER SOMETHING NEW</span>
+      </div>
+
+      <div class="hero-buttons">
+
+        <button class="btn btn-primary" id="hero-explore">
+          <span>Explore collection</span>
+          <span>↗</span>
+        </button>
+
+        <button class="btn btn-quiet" id="hero-info">
+          Discover NOIR →
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="hero-index">
+      <span>01</span>
+      <i></i>
+      <span>04</span>
+    </div>
+
+    <div class="hero-caption">
+      A DIFFERENT KIND OF ENTERTAINMENT DESTINATION
+    </div>
+
+  </section>
+
+
+  <section class="content-section" id="movies">
+
+    <div class="section-heading">
+
+      <div>
+        <p class="eyebrow">ON THE RADAR</p>
+        <h2>Trending <em>movies</em></h2>
+      </div>
+
+      <a href="#movies" class="text-link">
+        Explore all ↗
+      </a>
+
+    </div>
+
+    <div class="poster-row" id="trending-movies">
+      <div class="loading-row">Loading the collection...</div>
+    </div>
+
+  </section>
+
+
+  <section class="feature-strip">
+
+    <div class="feature-number">
+      NO. 01 / THE EXPERIENCE
+    </div>
+
+    <p>
+      Not just something to watch.<br>
+      <em>Something to get lost in.</em>
+    </p>
+
+    <span class="feature-symbol">N.</span>
+
+  </section>
+
+
+  <section class="content-section" id="series">
+
+    <div class="section-heading">
+
+      <div>
+        <p class="eyebrow">THE NEXT EPISODE</p>
+        <h2>Popular <em>series</em></h2>
+      </div>
+
+      <a href="#series" class="text-link">
+        Explore all ↗
+      </a>
+
+    </div>
+
+    <div class="poster-row" id="popular-series">
+      <div class="loading-row">Loading the collection...</div>
+    </div>
+
+  </section>
+
+
+  <section class="content-section" id="anime">
+
+    <div class="section-heading">
+
+      <div>
+        <p class="eyebrow">BEYOND THE ORDINARY</p>
+        <h2>Anime <em>spotlight</em></h2>
+      </div>
+
+      <a href="#anime" class="text-link">
+        Explore all ↗
+      </a>
+
+    </div>
+
+    <div class="poster-row" id="trending-anime">
+      <div class="loading-row">Loading the collection...</div>
+    </div>
+
+  </section>
+
+
+  <section class="content-section compact-section" id="popular">
+
+    <div class="section-heading">
+
+      <div>
+        <p class="eyebrow">A GOOD PLACE TO START</p>
+        <h2>All-time <em>favourites</em></h2>
+      </div>
+
+    </div>
+
+    <div class="poster-row" id="top-movies">
+      <div class="loading-row">Loading the collection...</div>
+    </div>
+
+  </section>
+
+</main>
+
+
+<footer class="footer">
+
+  <a class="brand footer-brand" href="/">
+    <span class="brand-mark">N</span>
+    <span>NOIR</span>
+  </a>
+
+  <p>Stories worth staying in for.</p>
+
+  <div class="footer-bottom">
+
+    <span>
+      © <span id="year"></span> NOIR.
+      INDEPENDENT ENTERTAINMENT DISCOVERY.
+    </span>
+
+    <span>
+      NOT AFFILIATED WITH TMDB OR ANILIST.
+    </span>
+
+  </div>
+
+</footer>
+
+
+<!-- SEARCH -->
+
+<div class="search-overlay" id="search-overlay" aria-hidden="true">
+
+  <div class="search-panel">
+
+    <div class="search-top">
+      <span class="brand-small">NOIR / SEARCH</span>
+
+      <button class="icon-btn" id="search-close">
+        ✕
+      </button>
+    </div>
+
+    <label class="search-input-wrap">
+
+      <span>⌕</span>
+
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Find a film, series or anime..."
+        autocomplete="off"
+      >
+
+      <kbd>ESC</kbd>
+
+    </label>
+
+    <div class="search-hint" id="search-hint">
+      SEARCH THE NOIR COLLECTION
+    </div>
+
+    <div class="search-results" id="search-results"></div>
+
+  </div>
+
+</div>
+
+
+<!-- TITLE DETAILS -->
+
+<div class="detail-overlay" id="detail-overlay" aria-hidden="true">
+
+  <div class="detail-panel">
+
+    <button class="detail-close icon-btn" id="detail-close">
+      ✕
+    </button>
+
+    <div id="detail-content"></div>
+
+  </div>
+
+</div>
+
+
+<div class="toast" id="toast"></div>
+
+
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+
+</body>
+</html>

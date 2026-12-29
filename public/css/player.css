@@ -1,0 +1,189 @@
+
+.player-header {
+  height: 72px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #08090b;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.player-back {
+  font-size: 9px;
+  letter-spacing: .15em;
+  color: #c6a875;
+}
+
+.player-page {
+  max-width: 1250px;
+  margin: 45px auto;
+  padding: 0 22px 80px;
+}
+
+.player-title {
+  font: 500 clamp(25px,4vw,38px) 'Playfair Display', Georgia, serif;
+  margin: 0 0 12px;
+}
+
+.player-meta {
+  color: #888;
+  font-size: 10px;
+  letter-spacing: .12em;
+  margin-bottom: 25px;
+}
+
+.player-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  border: 1px solid rgba(198,168,117,.25);
+}
+
+.player-screen iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player-message {
+  color: #aaa;
+  padding: 60px 0;
+}
+
+.player-warning {
+  color: #888;
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 20px;
+}
+
+.player-error {
+  color: #c6a875;
+  padding: 40px 0;
+}
+
+@media(max-width:600px) {
+  .player-header {
+    padding: 0 4%;
+    height: 64px;
+  }
+
+  .player-page {
+    margin-top: 25px;
+    padding: 0 12px 60px;
+  }
+
+  .player-screen {
+    aspect-ratio: 16/9;
+  }
+}
+
+/* NOIR episode navigation */
+
+.player-controls {
+  width: min(1100px, 94%);
+  margin: 35px auto 70px;
+  padding: 25px;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+.player-controls-heading {
+  color: #fff;
+  font-size: 22px;
+  margin: 0 0 22px;
+}
+
+.player-controls-description {
+  color: #999;
+  font-size: 14px;
+}
+
+.episode-selectors {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.player-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #999;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.player-select {
+  min-width: 210px;
+  padding: 13px 16px;
+  background: #1c1c1c;
+  color: #fff;
+  border: 1px solid #383838;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.player-select:focus {
+  outline: 1px solid #c5a46d;
+  border-color: #c5a46d;
+}
+
+.episode-navigation {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.episode-nav-button {
+  padding: 12px 22px;
+  background: #c5a46d;
+  color: #111;
+  border: none;
+  border-radius: 5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .2s, background .2s;
+}
+
+.episode-nav-button:hover:not(:disabled) {
+  background: #dfc18b;
+}
+
+.episode-nav-button:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .player-controls {
+    padding: 18px;
+    margin-top: 22px;
+  }
+
+  .episode-selectors {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .player-select {
+    width: 100%;
+  }
+
+  .episode-navigation {
+    justify-content: space-between;
+  }
+
+  .episode-nav-button {
+    flex: 1;
+    padding: 12px 8px;
+  }
+}
