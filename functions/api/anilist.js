@@ -14,9 +14,13 @@ function json(data, status = 200) {
 
 const QUERIES = {
   trending: `
-    query {
-      Page(page: 1, perPage: 24) {
-        media(type: ANIME, sort: TRENDING_DESC, isAdult: false) {
+    query ($page: Int!) {
+      Page(page: $page, perPage: 24) {
+        media(
+          type: ANIME,
+          sort: TRENDING_DESC,
+          isAdult: false
+        ) {
           id
           title { romaji english }
           description(asHtml: false)
@@ -33,9 +37,13 @@ const QUERIES = {
   `,
 
   search: `
-    query ($search: String!) {
-      Page(page: 1, perPage: 20) {
-        media(search: $search, type: ANIME, isAdult: false) {
+    query ($search: String!, $page: Int!) {
+      Page(page: $page, perPage: 20) {
+        media(
+          search: $search,
+          type: ANIME,
+          isAdult: false
+        ) {
           id
           title { romaji english }
           description(asHtml: false)
@@ -73,13 +81,16 @@ const QUERIES = {
 async function readLimitedBody(request, maxBytes = 4096) {
   const reader = request.body?.getReader();
 
-  if (!reader) throw new Error("Missing request body");
+  if (!reader) {
+    throw new Error("Missing request body");
+  }
 
   const chunks = [];
   let total = 0;
 
   while (true) {
     const { done, value } = await reader.read();
+
     if (done) break;
 
     total += value.byteLength;
@@ -121,11 +132,28 @@ export async function onRequest({ request }) {
     const operation = body.operation;
     const variables = body.variables || {};
 
-    if (!Object.prototype.hasOwnProperty.call(QUERIES, operation)) {
+    if (
+      typeof operation !== "string" ||
+      !Object.prototype.hasOwnProperty.call(QUERIES, operation)
+    ) {
       return json({ error: "Operation not permitted" }, 400);
     }
 
     let safeVariables = {};
+
+    if (operation === "trending" || operation === "search") {
+      const page = Number(variables.page ?? 1);
+
+      if (
+        !Number.isSafeInteger(page) ||
+        page < 1 ||
+        page > 100
+      ) {
+        return json({ error: "Invalid page" }, 400);
+      }
+
+      safeVariables.page = page;
+    }
 
     if (operation === "search") {
       if (
@@ -136,9 +164,7 @@ export async function onRequest({ request }) {
         return json({ error: "Invalid search query" }, 400);
       }
 
-      safeVariables = {
-        search: variables.search.trim()
-      };
+      safeVariables.search = variables.search.trim();
     }
 
     if (operation === "detail") {
@@ -151,27 +177,36 @@ export async function onRequest({ request }) {
       safeVariables = { id };
     }
 
-    const upstream = await fetch("https://graphql.anilist.co", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        query: QUERIES[operation],
-        variables: safeVariables
-      }),
-      signal: AbortSignal.timeout(10000)
-    });
+    const upstream = await fetch(
+      "https://graphql.anilist.co",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          query: QUERIES[operation],
+          variables: safeVariables
+        }),
+        signal: AbortSignal.timeout(10000)
+      }
+    );
 
     if (!upstream.ok) {
-      return json({ error: "Anime catalogue temporarily unavailable" }, 502);
+      return json(
+        { error: "Anime catalogue temporarily unavailable" },
+        502
+      );
     }
 
     const data = await upstream.json();
 
     if (data.errors?.length) {
-      return json({ error: "Anime catalogue returned an error" }, 502);
+      return json(
+        { error: "Anime catalogue returned an error" },
+        502
+      );
     }
 
     return new Response(JSON.stringify(data), {
@@ -187,6 +222,9 @@ export async function onRequest({ request }) {
       return json({ error: "Request too large" }, 413);
     }
 
-    return json({ error: "Anime catalogue request failed" }, 502);
+    return json(
+      { error: "Anime catalogue request failed" },
+      502
+    );
   }
 }

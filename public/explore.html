@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+
+  <meta
+    name="description"
+    content="Explore the NOIR collection. Discover movies, series and anime."
+  >
+
+  <title>Explore — NOIR</title>
+
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <link rel="preconnect" href="https://graphql.anilist.co">
+
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/explore.css">
+</head>
+
+<body>
+
+<div class="ambient"></div>
+
+<header class="topbar">
+
+  <a class="brand" href="/">
+    <span class="brand-mark">N</span>
+    <span>NOIR</span>
+  </a>
+
+  <nav class="main-nav">
+    <a href="/">Home</a>
+    <a href="/explore.html?type=movie">Movies</a>
+    <a href="/explore.html?type=series">Series</a>
+    <a href="/explore.html?type=anime">Anime</a>
+  </nav>
+
+  <div class="nav-actions">
+    <span class="nav-status">
+      <i></i> YOUR CINEMA
+    </span>
+  </div>
+
+</header>
+
+<main class="explore-main">
+
+  <section class="explore-intro">
+
+    <p class="eyebrow">
+      <span class="eyebrow-line"></span>
+      THE NOIR COLLECTION
+    </p>
+
+    <h1>Explore <em>everything.</em></h1>
+
+    <p>
+      Exceptional films, unforgettable series and worlds
+      worth getting lost in.
+    </p>
+
+  </section>
+
+  <section class="explore-controls">
+
+    <div class="explore-tabs" role="group" aria-label="Catalogue category">
+
+      <button class="explore-tab active" data-type="all">All</button>
+      <button class="explore-tab" data-type="movie">Movies</button>
+      <button class="explore-tab" data-type="series">Series</button>
+      <button class="explore-tab" data-type="anime">Anime</button>
+
+    </div>
+
+    <div class="explore-filter-row">
+
+      <label class="explore-search">
+        <span>⌕</span>
+        <input
+          id="explore-search"
+          type="search"
+          placeholder="Search titles..."
+          autocomplete="off"
+        >
+      </label>
+
+      <label class="explore-select-wrap">
+        <span>SORT</span>
+        <select id="explore-sort">
+          <option value="trending">Trending</option>
+          <option value="popular">Popular</option>
+          <option value="top-rated">Top Rated</option>
+          <option value="recent">Recently Released</option>
+        </select>
+      </label>
+
+      <label class="explore-select-wrap">
+        <span>GENRE</span>
+        <select id="explore-genre">
+          <option value="all">All genres</option>
+        </select>
+      </label>
+
+    </div>
+
+  </section>
+
+  <section class="explore-results">
+
+    <div class="explore-results-heading">
+      <div>
+        <p class="eyebrow">DISCOVER</p>
+        <h2 id="explore-heading">The collection</h2>
+      </div>
+
+      <span id="explore-count">Loading...</span>
+    </div>
+
+    <div class="explore-grid" id="explore-grid">
+
+      <div class="explore-loading">
+        <span class="loading-mark">N.</span>
+        <p>Curating the collection...</p>
+      </div>
+
+    </div>
+
+    <div class="explore-empty" id="explore-empty" hidden>
+      <span>N.</span>
+      <h3>Nothing found.</h3>
+      <p>Try changing your search or filters.</p>
+    </div>
+
+    <div class="explore-load-wrap">
+      <button class="btn btn-quiet" id="explore-load">
+        <span>Load more</span>
+        <span>↓</span>
+      </button>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+
+  <a class="brand footer-brand" href="/">
+    <span class="brand-mark">N</span>
+    <span>NOIR</span>
+  </a>
+
+  <p>Stories worth staying in for.</p>
+
+  <div class="footer-bottom">
+    <span>
+      © <span id="year"></span> NOIR.
+      INDEPENDENT ENTERTAINMENT DISCOVERY.
+    </span>
+
+    <span>NOT AFFILIATED WITH TMDB OR ANILIST.</span>
+  </div>
+
+</footer>
+
+<script src="/js/api.js"></script>
+<script src="/js/explore.js"></script>
+
+</body>
+</html>
