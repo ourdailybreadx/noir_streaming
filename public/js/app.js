@@ -202,6 +202,7 @@
       if (row) {
         row.textContent = "Anime catalogue temporarily unavailable.";
       }
+    }
   }
 
   function openSearch() {
@@ -309,4 +310,4 @@
   $("#year").textContent = new Date().getFullYear();
 
   loadCatalogue();
-});
+})();
