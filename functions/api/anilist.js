@@ -194,10 +194,15 @@ export async function onRequest({ request }) {
     );
 
     if (!upstream.ok) {
-      return json(
-        { error: "Anime catalogue temporarily unavailable" },
-        502
-      );
+      const details = (await upstream.text()).slice(0, 500);
+
+      console.error("AniList upstream error:", upstream.status, details);
+
+      return json({
+        error: "AniList upstream error",
+        upstreamStatus: upstream.status,
+        upstreamResponse: details
+      }, 502);
     }
 
     const data = await upstream.json();
