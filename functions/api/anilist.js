@@ -5,6 +5,8 @@ const HEADERS = {
   "X-Content-Type-Options": "nosniff"
 };
 
+const ANILIST_URL = "https://graphql.anilist.co";
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -114,6 +116,78 @@ async function readLimitedBody(request, maxBytes = 4096) {
   return new TextDecoder().decode(combined);
 }
 
+async function fetchAniList(query, variables) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, 12000);
+
+    try {
+      const response = await fetch(ANILIST_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "User-Agent": "NOIR-Streaming/1.0"
+        },
+        body: JSON.stringify({
+          query,
+          variables
+        }),
+        signal: controller.signal
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+
+        if (data && data.data && !data.errors?.length) {
+          return data;
+        }
+
+        console.error("AniList GraphQL response error:", data.errors);
+
+        throw new Error("Invalid AniList GraphQL response");
+      }
+
+      const status = response.status;
+      const details = await response.text();
+
+      console.error(
+        `AniList upstream returned HTTP ${status}:`,
+        details.slice(0, 500)
+      );
+
+      lastError = new Error(`AniList HTTP ${status}`);
+
+      // Retry only temporary upstream failures.
+      if (status !== 429 && status < 500) {
+        break;
+      }
+
+    } catch (error) {
+      lastError = error;
+
+      console.error(
+        `AniList attempt ${attempt} failed:`,
+        error.message
+      );
+
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (attempt < 3) {
+      await new Promise(resolve => setTimeout(resolve, attempt * 700));
+    }
+  }
+
+  throw lastError || new Error("AniList unavailable");
+}
+
 export async function onRequest({ request }) {
   if (request.method !== "POST") {
     return json({ error: "Method not allowed" }, 405);
@@ -189,48 +263,10 @@ export async function onRequest({ request }) {
       safeVariables = { id };
     }
 
-    const controller = new AbortController();
-
-    const timeout = setTimeout(() => {
-      controller.abort();
-    }, 15000);
-
-    let upstream;
-
-    try {
-      upstream = await fetch("https://graphql.anilist.co", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          query: QUERIES[operation],
-          variables: safeVariables
-        }),
-        signal: controller.signal
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    if (!upstream.ok) {
-      console.error("AniList HTTP error:", upstream.status);
-
-      return json({
-        error: "Anime catalogue temporarily unavailable"
-      }, 502);
-    }
-
-    const data = await upstream.json();
-
-    if (!data || data.errors?.length || !data.data) {
-      console.error("AniList returned an invalid GraphQL response");
-
-      return json({
-        error: "Anime catalogue temporarily unavailable"
-      }, 502);
-    }
+    const data = await fetchAniList(
+      QUERIES[operation],
+      safeVariables
+    );
 
     return new Response(JSON.stringify(data), {
       status: 200,
@@ -241,7 +277,7 @@ export async function onRequest({ request }) {
     });
 
   } catch (error) {
-    console.error("AniList function error:", error.message);
+    console.error("NOIR AniList function error:", error);
 
     if (error.message === "Request too large") {
       return json({ error: "Request too large" }, 413);
