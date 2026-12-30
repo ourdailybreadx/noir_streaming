@@ -185,12 +185,23 @@
     }));
 
     try {
-      const data = await API.animeTrending();
-      renderRow("trending-anime", data.Page.media, "ANIME");
+      const response = await API.animeTrending();
+
+      const anime =
+        response?.data?.Page?.media ||
+        response?.Page?.media ||
+        [];
+
+      renderRow("trending-anime", anime, "ANIME");
+
     } catch (error) {
-      console.error(error);
-      $("#trending-anime").textContent = "Anime catalogue unavailable.";
-    }
+      console.error("NOIR: Anime Spotlight failed to load:", error);
+
+      const row = $("#trending-anime");
+
+      if (row) {
+        row.textContent = "Anime catalogue temporarily unavailable.";
+      }
   }
 
   function openSearch() {
