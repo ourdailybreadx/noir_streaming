@@ -309,4 +309,4 @@
   $("#year").textContent = new Date().getFullYear();
 
   loadCatalogue();
-})();
+});
