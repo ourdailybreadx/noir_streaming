@@ -224,7 +224,11 @@
     try {
       const data = await API.animeTrending(page);
 
-      const items = normaliseAnime(data?.Page?.media || []);
+      const items = normaliseAnime(
+        data?.data?.Page?.media ||
+        data?.Page?.media ||
+        []
+      );
 
       state.catalogue.anime = mergeItems(
         state.catalogue.anime,
@@ -492,7 +496,9 @@
     if (animeResult.status === "fulfilled") {
       results.push(
         ...normaliseAnime(
-          animeResult.value?.Page?.media || []
+          animeResult.value?.data?.Page?.media ||
+          animeResult.value?.Page?.media ||
+          []
         )
       );
     }
