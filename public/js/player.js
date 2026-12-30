@@ -624,10 +624,16 @@
           throw new Error("AniList API function is unavailable.");
         }
 
-        const anime = await API.animeDetail(id);
+        const response = await API.animeDetail(id);
 
-        animeEpisodeCount = Number(anime?.episodes || 0);
+        // AniList wraps the anime inside data.Media.
+        const anime =
+          response?.data?.Media ||
+          response?.Media ||
+          response?.data ||
+          response;
 
+        animeEpisodeCount = Number(anime?.episodes ?? 0);
         if (
           !Number.isSafeInteger(animeEpisodeCount) ||
           animeEpisodeCount < 1
