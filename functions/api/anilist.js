@@ -81,13 +81,16 @@ const QUERIES = {
 async function readLimitedBody(request, maxBytes = 4096) {
   const reader = request.body?.getReader();
 
-  if (!reader) throw new Error("Missing request body");
+  if (!reader) {
+    throw new Error("Missing request body");
+  }
 
   const chunks = [];
   let total = 0;
 
   while (true) {
     const { done, value } = await reader.read();
+
     if (done) break;
 
     total += value.byteLength;
@@ -126,6 +129,10 @@ export async function onRequest({ request }) {
     const raw = await readLimitedBody(request);
     const body = JSON.parse(raw);
 
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({ error: "Invalid request body" }, 400);
+    }
+
     const operation = body.operation;
     const variables = body.variables || {};
 
@@ -136,12 +143,24 @@ export async function onRequest({ request }) {
       return json({ error: "Operation not permitted" }, 400);
     }
 
+    if (
+      !variables ||
+      typeof variables !== "object" ||
+      Array.isArray(variables)
+    ) {
+      return json({ error: "Invalid variables" }, 400);
+    }
+
     let safeVariables = {};
 
     if (operation === "trending" || operation === "search") {
       const page = Number(variables.page ?? 1);
 
-      if (!Number.isSafeInteger(page) || page < 1 || page > 100) {
+      if (
+        !Number.isSafeInteger(page) ||
+        page < 1 ||
+        page > 100
+      ) {
         return json({ error: "Invalid page" }, 400);
       }
 
@@ -170,6 +189,12 @@ export async function onRequest({ request }) {
       safeVariables = { id };
     }
 
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, 15000);
+
     let upstream;
 
     try {
@@ -183,50 +208,27 @@ export async function onRequest({ request }) {
           query: QUERIES[operation],
           variables: safeVariables
         }),
-        signal: AbortSignal.timeout(15000)
+        signal: controller.signal
       });
-    } catch (error) {
-      console.error("AniList fetch failure:", error);
-
-      return json({
-        error: "Could not connect to AniList",
-        details: error.message,
-        errorType: error.name
-      }, 502);
+    } finally {
+      clearTimeout(timeout);
     }
-
-    const responseText = await upstream.text();
 
     if (!upstream.ok) {
-      console.error(
-        "AniList HTTP error:",
-        upstream.status,
-        responseText.slice(0, 1000)
-      );
+      console.error("AniList HTTP error:", upstream.status);
 
       return json({
-        error: "AniList upstream HTTP error",
-        upstreamStatus: upstream.status,
-        details: responseText.slice(0, 1000)
+        error: "Anime catalogue temporarily unavailable"
       }, 502);
     }
 
-    let data;
+    const data = await upstream.json();
 
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      return json({
-        error: "Invalid AniList JSON response"
-      }, 502);
-    }
-
-    if (data.errors?.length) {
-      console.error("AniList GraphQL errors:", data.errors);
+    if (!data || data.errors?.length || !data.data) {
+      console.error("AniList returned an invalid GraphQL response");
 
       return json({
-        error: "AniList GraphQL error",
-        details: data.errors
+        error: "Anime catalogue temporarily unavailable"
       }, 502);
     }
 
@@ -239,16 +241,18 @@ export async function onRequest({ request }) {
     });
 
   } catch (error) {
-    console.error("AniList function error:", error);
+    console.error("AniList function error:", error.message);
 
     if (error.message === "Request too large") {
       return json({ error: "Request too large" }, 413);
     }
 
+    if (error instanceof SyntaxError) {
+      return json({ error: "Invalid JSON" }, 400);
+    }
+
     return json({
-      error: "Anime catalogue request failed",
-      details: error.message,
-      errorType: error.name
+      error: "Anime catalogue temporarily unavailable"
     }, 502);
   }
 }
