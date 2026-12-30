@@ -619,9 +619,21 @@
         currentItem = await API.tmdb.tv(id);
         renderSeries(currentItem);
       } else {
-        currentItem = await API.animeDetail(id);
-        renderAnime(currentItem);
+      const response = await API.animeDetail(id);
+
+      // AniList returns the Media object inside its GraphQL response.
+      currentItem =
+        response?.data?.Media ||
+        response?.Media ||
+        response?.data ||
+        response;
+
+      if (!currentItem || !currentItem.id) {
+        throw new Error("Invalid AniList anime response");
       }
+
+      renderAnime(currentItem);
+    }
     } catch (error) {
       console.error("NOIR detail page error:", error);
       renderError("This title could not be loaded. Please try again.");
