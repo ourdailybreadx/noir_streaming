@@ -81,16 +81,13 @@ const QUERIES = {
 async function readLimitedBody(request, maxBytes = 4096) {
   const reader = request.body?.getReader();
 
-  if (!reader) {
-    throw new Error("Missing request body");
-  }
+  if (!reader) throw new Error("Missing request body");
 
   const chunks = [];
   let total = 0;
 
   while (true) {
     const { done, value } = await reader.read();
-
     if (done) break;
 
     total += value.byteLength;
@@ -144,11 +141,7 @@ export async function onRequest({ request }) {
     if (operation === "trending" || operation === "search") {
       const page = Number(variables.page ?? 1);
 
-      if (
-        !Number.isSafeInteger(page) ||
-        page < 1 ||
-        page > 100
-      ) {
+      if (!Number.isSafeInteger(page) || page < 1 || page > 100) {
         return json({ error: "Invalid page" }, 400);
       }
 
@@ -177,9 +170,10 @@ export async function onRequest({ request }) {
       safeVariables = { id };
     }
 
-    const upstream = await fetch(
-      "https://graphql.anilist.co",
-      {
+    let upstream;
+
+    try {
+      upstream = await fetch("https://graphql.anilist.co", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -189,29 +183,51 @@ export async function onRequest({ request }) {
           query: QUERIES[operation],
           variables: safeVariables
         }),
-        signal: AbortSignal.timeout(10000)
-      }
-    );
-
-    if (!upstream.ok) {
-      const details = (await upstream.text()).slice(0, 500);
-
-      console.error("AniList upstream error:", upstream.status, details);
+        signal: AbortSignal.timeout(15000)
+      });
+    } catch (error) {
+      console.error("AniList fetch failure:", error);
 
       return json({
-        error: "AniList upstream error",
-        upstreamStatus: upstream.status,
-        upstreamResponse: details
+        error: "Could not connect to AniList",
+        details: error.message,
+        errorType: error.name
       }, 502);
     }
 
-    const data = await upstream.json();
+    const responseText = await upstream.text();
+
+    if (!upstream.ok) {
+      console.error(
+        "AniList HTTP error:",
+        upstream.status,
+        responseText.slice(0, 1000)
+      );
+
+      return json({
+        error: "AniList upstream HTTP error",
+        upstreamStatus: upstream.status,
+        details: responseText.slice(0, 1000)
+      }, 502);
+    }
+
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      return json({
+        error: "Invalid AniList JSON response"
+      }, 502);
+    }
 
     if (data.errors?.length) {
-      return json(
-        { error: "Anime catalogue returned an error" },
-        502
-      );
+      console.error("AniList GraphQL errors:", data.errors);
+
+      return json({
+        error: "AniList GraphQL error",
+        details: data.errors
+      }, 502);
     }
 
     return new Response(JSON.stringify(data), {
@@ -223,13 +239,16 @@ export async function onRequest({ request }) {
     });
 
   } catch (error) {
+    console.error("AniList function error:", error);
+
     if (error.message === "Request too large") {
       return json({ error: "Request too large" }, 413);
     }
 
-    return json(
-      { error: "Anime catalogue request failed" },
-      502
-    );
+    return json({
+      error: "Anime catalogue request failed",
+      details: error.message,
+      errorType: error.name
+    }, 502);
   }
 }
